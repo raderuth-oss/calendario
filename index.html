@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Fer & Ruth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F3EE;
+  --surface:#FFFFFF;
+  --surface2:#F9F7F4;
+  --border:#E4E0D8;
+  --border2:#CCC8BF;
+  --text:#1A1814;
+  --muted:#8C887F;
+  --accent:#3D3580;
+  --accent-lt:#EEEDFE;
+  --accent-mid:#7F77DD;
+  --green:#276749;
+  --green-lt:#D4EDDA;
+  --coral:#922B21;
+  --coral-lt:#FDECEA;
+  --blue:#1A5276;
+  --blue-lt:#D6EAF8;
+  --amber:#7D4E00;
+  --amber-lt:#FEF3CD;
+  --gray-lt:#F0EDE6;
+  --pink:#7B2D8B;
+  --pink-lt:#F5E6FA;
+  --r:12px;
+  --rsm:8px;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+
+/* ── HEADER ── */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.logo{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.logo em{color:var(--accent-mid);font-style:normal}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;display:flex;align-items:center;gap:4px}
+.badge.on{background:var(--green-lt);color:var(--green)}
+.badge.off{background:var(--amber-lt);color:var(--amber)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.icon-btn{background:none;border:1px solid var(--border2);border-radius:var(--rsm);padding:6px 10px;font-size:13px;cursor:pointer;color:var(--text);font-family:inherit;font-weight:500;transition:background .12s}
+.icon-btn:hover{background:var(--bg)}
+
+/* ── TABS ── */
+.tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:80px;padding:11px 4px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border:none;border-bottom:2px solid transparent;background:none;font-family:inherit;white-space:nowrap;transition:color .12s,border-color .12s}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ── VIEW TOGGLE (week/month) ── */
+.view-toggle{display:flex;gap:6px;padding:12px 16px 0}
+.vt-btn{padding:6px 14px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--border2);background:none;cursor:pointer;font-family:inherit;color:var(--muted);transition:all .12s}
+.vt-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── NAV ROW ── */
+.nav-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 12px}
+.nav-label{font-size:14px;font-weight:600;color:var(--text)}
+.nav-btns{display:flex;gap:6px}
+.nav-btns button{background:none;border:1px solid var(--border2);border-radius:var(--rsm);width:32px;height:32px;font-size:16px;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center;transition:background .12s}
+.nav-btns button:hover{background:var(--surface)}
+
+/* ── WEEK VIEW ── */
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0 12px 12px}
+.dcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 6px 32px;min-height:120px;position:relative;transition:border-color .12s}
+.dcard.today{border-color:var(--accent-mid);border-width:1.5px}
+.dcard:hover{border-color:var(--border2)}
+.dname{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.dnum{font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px;line-height:1}
+.dnum-today{width:26px;height:26px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-bottom:6px}
+.evs{display:flex;flex-direction:column;gap:2px}
+.ep{font-size:10px;font-weight:600;padding:2px 5px;border-radius:4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.ev-green{background:var(--green-lt);color:var(--green)}
+.ev-purple{background:var(--accent-lt);color:var(--accent)}
+.ev-coral{background:var(--coral-lt);color:var(--coral)}
+.ev-blue{background:var(--blue-lt);color:var(--blue)}
+.ev-amber{background:var(--amber-lt);color:var(--amber)}
+.ev-gray{background:var(--gray-lt);color:var(--muted)}
+.ev-pink{background:var(--pink-lt);color:var(--pink)}
+.add-ev{position:absolute;bottom:6px;right:6px;width:22px;height:22px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;line-height:1}
+.add-ev:hover{background:var(--accent-lt);color:var(--accent);border-color:var(--accent-mid)}
+
+/* ── MONTH VIEW ── */
+.month-wrap{padding:0 12px 80px}
+.month-header{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.mh-cell{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:center;padding:4px 0}
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.mcell{background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);padding:5px 4px;min-height:64px;cursor:pointer;transition:border-color .12s;position:relative}
+.mcell:hover{border-color:var(--border2)}
+.mcell.today{border-color:var(--accent-mid);border-width:1.5px}
+.mcell.other-month{background:var(--surface2);opacity:.5}
+.mcell-num{font-size:11px;font-weight:600;color:var(--text);margin-bottom:3px}
+.mcell-num.today-m{width:20px;height:20px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-bottom:3px}
+.mcell-dots{display:flex;flex-wrap:wrap;gap:2px}
+.mcdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.mcell-count{font-size:9px;color:var(--muted);font-weight:600}
+
+/* ── LEGEND ── */
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin:0 12px 12px}
+.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.ldot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ── QUESTIONS / NOTES ── */
+.sec-wrap{padding:12px 12px 100px;display:flex;flex-direction:column;gap:10px}
+.sec-hdr{font-size:14px;font-weight:700}
+.qcard,.ncard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.qmeta,.nmeta{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.author-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.fer-badge{background:var(--accent-lt);color:var(--accent)}
+.ruth-badge{background:var(--coral-lt);color:var(--coral)}
+.ts{font-size:11px;color:var(--muted)}
+.day-tag{font-size:11px;color:var(--muted);margin-bottom:8px}
+.qtext{font-size:15px;font-weight:600;color:var(--text);margin-bottom:10px;line-height:1.4}
+.ntext{font-size:14px;color:var(--text);line-height:1.55}
+.qbtns{display:flex;gap:7px;flex-wrap:wrap}
+.qbtn{padding:7px 18px;border-radius:99px;font-size:13px;font-weight:700;border:1.5px solid;cursor:pointer;background:none;font-family:inherit;transition:all .12s}
+.qbtn.yes{border-color:var(--green);color:var(--green)}
+.qbtn.yes.sel,.qbtn.yes:hover{background:var(--green-lt)}
+.qbtn.no{border-color:var(--coral);color:var(--coral)}
+.qbtn.no.sel,.qbtn.no:hover{background:var(--coral-lt)}
+.qbtn.maybe{border-color:var(--amber);color:var(--amber)}
+.qbtn.maybe.sel,.qbtn.maybe:hover{background:var(--amber-lt)}
+.qanswer{margin-top:10px;padding:8px 12px;border-radius:var(--rsm);font-size:13px;font-weight:600}
+.qanswer.yes{background:var(--green-lt);color:var(--green)}
+.qanswer.no{background:var(--coral-lt);color:var(--coral)}
+.qanswer.maybe{background:var(--amber-lt);color:var(--amber)}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+.empty-icon{font-size:30px;margin-bottom:10px}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:20px;right:16px;width:52px;height:52px;background:var(--accent);color:#fff;border:none;border-radius:50%;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(61,53,128,.35);z-index:60;transition:transform .12s,box-shadow .12s}
+.fab:hover{transform:scale(1.06)}
+.fab:active{transform:scale(.94)}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(26,24,20,.5);z-index:200;align-items:flex-end;justify-content:center}
+@media(min-width:480px){.overlay{align-items:center}}
+.overlay.open{display:flex}
+.mbox{background:var(--surface);border-radius:var(--r) var(--r) 0 0;padding:20px 16px 32px;width:100%;max-width:460px;max-height:92dvh;overflow-y:auto}
+@media(min-width:480px){.mbox{border-radius:var(--r)}}
+.mbox h3{font-size:16px;font-weight:700;margin-bottom:16px}
+.fgroup{margin-bottom:13px}
+.flabel{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:5px}
+.finput,.fselect,.ftextarea{width:100%;padding:10px 12px;font-size:15px;font-family:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:var(--rsm);outline:none;transition:border-color .12s}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--accent-mid)}
+.ftextarea{resize:vertical;min-height:75px;line-height:1.5}
+.who-row{display:flex;gap:7px}
+.wbtn{flex:1;padding:9px;border-radius:var(--rsm);border:1.5px solid var(--border2);font-size:14px;font-weight:700;cursor:pointer;background:none;font-family:inherit;color:var(--muted);transition:all .12s}
+.wbtn.fer{background:var(--accent-lt);border-color:var(--accent-mid);color:var(--accent)}
+.wbtn.ruth{background:var(--coral-lt);border-color:var(--coral);color:var(--coral)}
+.color-row{display:flex;gap:7px;flex-wrap:wrap}
+.copt{width:28px;height:28px;border-radius:50%;border:2.5px solid transparent;cursor:pointer;transition:transform .1s,border-color .1s}
+.copt:hover{transform:scale(1.15)}
+.copt.on{border-color:var(--text)}
+.mbtns{display:flex;gap:8px;margin-top:18px}
+.mbtn-cancel{flex:1;padding:11px;border-radius:var(--rsm);border:1px solid var(--border2);background:none;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--text)}
+.mbtn-save{flex:2;padding:11px;border-radius:var(--rsm);border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .12s}
+.mbtn-save:hover{background:#322c6a}
+.notif-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.notif-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.notif-row label{font-size:13px;color:var(--text);cursor:pointer}
+.time-row{display:flex;gap:8px}
+.time-row .finput{flex:1}
+
+/* ── BOTTOM NAV (mobile) ── */
+.bnav{display:none}
+@media(max-width:600px){
+  .tabs{display:none}
+  .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);z-index:55;padding-bottom:env(safe-area-inset-bottom)}
+  .bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;font-size:10px;font-weight:600;color:var(--muted);cursor:pointer;border:none;background:none;font-family:inherit;transition:color .12s}
+  .bnav-btn.on{color:var(--accent)}
+  .bnav-icon{font-size:20px;line-height:1}
+  .fab{bottom:72px}
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">Fer <em>&</em> Ruth</div>
+  <div class="hdr-right">
+    <div class="badge off" id="conn-badge"><div class="dot"></div><span id="conn-txt">Demo</span></div>
+    <button class="icon-btn" onclick="requestNotifPermission()" id="notif-btn" title="Activar recordatorios">🔔</button>
+  </div>
+</header>
+
+<!-- Desktop tabs -->
+<div class="tabs">
+  <button class="tab on" onclick="gotoTab('cal',this)">📅 Calendario</button>
+  <button class="tab" onclick="gotoTab('q',this)">💬 Preguntas</button>
+  <button class="tab" onclick="gotoTab('n',this)">📝 Notas</button>
+</div>
+
+<!-- ── CALENDAR VIEW ── -->
+<div id="view-cal">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 2px">
+    <div class="view-toggle">
+      <button class="vt-btn on" id="vt-week" onclick="setViewMode('week')">Semana</button>
+      <button class="vt-btn" id="vt-month" onclick="setViewMode('month')">Mes</button>
+    </div>
+    <div class="nav-btns">
+      <button onclick="navCal(-1)">‹</button>
+      <button onclick="navCal(0)" style="font-size:11px;font-weight:700;width:auto;padding:0 8px">Hoy</button>
+      <button onclick="navCal(1)">›</button>
+    </div>
+  </div>
+  <div class="nav-row">
+    <span class="nav-label" id="nav-label"></span>
+  </div>
+  <!-- Week -->
+  <div id="week-view">
+    <div class="week-grid" id="week-grid"></div>
+    <div class="legend">
+      <div class="li"><div class="ldot" style="background:var(--green)"></div>Juntos casa</div>
+      <div class="li"><div class="ldot" style="background:var(--accent)"></div>Fer</div>
+      <div class="li"><div class="ldot" style="background:var(--coral)"></div>Ruth</div>
+      <div class="li"><div class="ldot" style="background:var(--blue)"></div>Planes</div>
+      <div class="li"><div class="ldot" style="background:var(--amber)"></div>Feriado</div>
+      <div class="li"><div class="ldot" style="background:var(--muted)"></div>Tentativo</div>
+    </div>
+  </div>
+  <!-- Month -->
+  <div id="month-view" style="display:none">
+    <div class="month-wrap">
+      <div class="month-header" id="month-header"></div>
+      <div class="month-grid" id="month-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── QUESTIONS VIEW ── -->
+<div id="view-q" style="display:none">
+  <div class="sec-wrap">
+    <div class="sec-hdr">Preguntas</div>
+    <div id="q-list"></div>
+  </div>
+</div>
+
+<!-- ── NOTES VIEW ── -->
+<div id="view-n" style="display:none">
+  <div class="sec-wrap">
+    <div class="sec-hdr">Notas</div>
+    <div id="n-list"></div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openAdd()">+</button>
+
+<!-- Bottom Nav (mobile) -->
+<nav class="bnav">
+  <button class="bnav-btn on" onclick="gotoTab('cal',this)" id="bn-cal"><div class="bnav-icon">📅</div>Semana</button>
+  <button class="bnav-btn" onclick="gotoTab('q',this)" id="bn-q"><div class="bnav-icon">💬</div>Preguntas</button>
+  <button class="bnav-btn" onclick="gotoTab('n',this)" id="bn-n"><div class="bnav-icon">📝</div>Notas</button>
+</nav>
+
+<!-- ADD MODAL -->
+<div class="overlay" id="modal">
+  <div class="mbox">
+    <h3 id="modal-title">Agregar</h3>
+    <div id="modal-body"></div>
+    <div class="mbtns">
+      <button class="mbtn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="mbtn-save" onclick="doSave()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getDatabase,ref,push,onValue,update,remove}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ── REEMPLAZÁ ESTOS VALORES CON LOS DE TU PROYECTO FIREBASE ──
+const cfg={
+  apiKey:"AIzaSyBa_IG0OGbtOnqZBxFmJSgbVwAslWQt_3Q",
+  authDomain:"calendario-compartido-5a4ed.firebaseapp.com",
+  databaseURL:"https://calendario-compartido-5a4ed-default-rtdb.firebaseio.com",
+  projectId:"calendario-compartido-5a4ed",
+  storageBucket:"calendario-compartido-5a4ed.firebasestorage.app",
+  messagingSenderId:"469871673534",
+  appId:"1:469871673534:web:b496b77fec2a8cff939eef"
+};
+// ─────────────────────────────────────────────────────────────
+
+try{
+  const app=initializeApp(cfg);
+  const db=getDatabase(app);
+  onValue(ref(db,'.info/connected'),s=>{
+    const on=s.val();
+    const b=document.getElementById('conn-badge');
+    b.className='badge '+(on?'on':'off');
+    b.querySelector('span').textContent=on?'En línea':'Sin conexión';
+  });
+  onValue(ref(db,'events'),s=>{window._ev=s.val()||{};renderCal()});
+  onValue(ref(db,'questions'),s=>{window._qs=s.val()||{};renderQ()});
+  onValue(ref(db,'notes'),s=>{window._ns=s.val()||{};renderN()});
+  window._fb={
+    addEv:(dk,v)=>push(ref(db,`events/${dk}`),v),
+    addQ:(v)=>push(ref(db,'questions'),v),
+    ansQ:(id,ans)=>update(ref(db,`questions/${id}`),{answer:ans,answeredAt:Date.now()}),
+    addN:(dk,v)=>push(ref(db,`notes/${dk}`),v),
+    delEv:(dk,id)=>remove(ref(db,`events/${dk}/${id}`)),
+  };
+}catch(e){
+  // Demo mode
+  window._fb={
+    addEv:(dk,v)=>{if(!window._ev[dk])window._ev[dk]={};window._ev[dk]['k'+Date.now()]=v;renderCal()},
+    addQ:(v)=>{window._qs['q'+Date.now()]=v;renderQ()},
+    ansQ:(id,ans)=>{if(window._qs[id]){window._qs[id].answer=ans;window._qs[id].answeredAt=Date.now()}renderQ()},
+    addN:(dk,v)=>{if(!window._ns[dk])window._ns[dk]={};window._ns[dk]['n'+Date.now()]=v;renderN()},
+    delEv:(dk,id)=>{if(window._ev[dk])delete window._ev[dk][id];renderCal()},
+  };
+  loadDemo();
+}
+</script>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────
+window._ev=window._ev||{};
+window._qs=window._qs||{};
+window._ns=window._ns||{};
+let calOff=0, viewMode='week', curTab='cal', selDay=null, selWho='Fer', selColor='ev-green', modalMode='ev';
+const DAYS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DAYFULL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const COLORS=[
+  {k:'ev-green',h:'#276749',l:'Juntos'},
+  {k:'ev-purple',h:'#534AB7',l:'Fer'},
+  {k:'ev-coral',h:'#922B21',l:'Ruth'},
+  {k:'ev-blue',h:'#1A5276',l:'Planes'},
+  {k:'ev-amber',h:'#7D4E00',l:'Feriado'},
+  {k:'ev-gray',h:'#8C887F',l:'Tentativo'},
+  {k:'ev-pink',h:'#7B2D8B',l:'Otro'},
+];
+
+// ── HELPERS ────────────────────────────────────────────────
+const getMon=(d)=>{const day=d.getDay(),diff=day===0?-6:1-day,m=new Date(d);m.setDate(d.getDate()+diff);m.setHours(0,0,0,0);return m};
+const addD=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r};
+const fmt=(d)=>`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+const fmtLabel=(d)=>`${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const ago=(ts)=>{const d=Date.now()-ts;if(d<60000)return'ahora';if(d<3600000)return`${Math.floor(d/60000)}m`;if(d<86400000)return`${Math.floor(d/3600000)}h`;return`${Math.floor(d/86400000)}d`};
+
+// ── DEMO DATA ──────────────────────────────────────────────
+function loadDemo(){
+  const mon=getMon(new Date());
+  const ps=[
+    {o:0,t:'Fer y Ruth 🏠',c:'ev-green'},{o:1,t:'Fer y Ruth 🏠',c:'ev-green'},
+    {o:2,t:'Ruth — Dot',c:'ev-coral'},{o:2,t:'Fer?',c:'ev-gray'},
+    {o:3,t:'Voley 🏐',c:'ev-blue'},{o:3,t:'Fer y Ruth',c:'ev-green'},
+    {o:4,t:'Feriado 🎉',c:'ev-amber'},
+    {o:5,t:'Asado en lo de Dani?',c:'ev-gray'},
+    {o:6,t:'?',c:'ev-gray'},
+  ];
+  ps.forEach(p=>{const dk=fmt(addD(mon,p.o));if(!window._ev[dk])window._ev[dk]={};window._ev[dk]['d'+Math.random().toString(36).slice(2)]={text:p.t,color:p.c,author:'',createdAt:Date.now()}});
+  window._qs['q1']={author:'Fer',text:'¿Venís al asado en lo de Dani el sábado?',dayLabel:'Sáb '+addD(mon,5).getDate()+' '+MONTHS[addD(mon,5).getMonth()],createdAt:Date.now()-7200000};
+  renderCal();renderQ();renderN();
+}
+
+// ── TABS ───────────────────────────────────────────────────
+function gotoTab(tab,el){
+  curTab=tab;
+  ['cal','q','n'].forEach(t=>{document.getElementById('view-'+t).style.display=t===tab?'block':'none'});
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.bnav-btn').forEach(t=>t.classList.remove('on'));
+  if(el){el.classList.add('on')}
+  const bn=document.getElementById('bn-'+tab);
+  if(bn)bn.classList.add('on');
+}
+
+// ── CALENDAR NAV ───────────────────────────────────────────
+function navCal(dir){calOff=dir===0?0:calOff+dir;renderCal()}
+function setViewMode(m){
+  viewMode=m;
+  document.getElementById('vt-week').className='vt-btn'+(m==='week'?' on':'');
+  document.getElementById('vt-month').className='vt-btn'+(m==='month'?' on':'');
+  document.getElementById('week-view').style.display=m==='week'?'block':'none';
+  document.getElementById('month-view').style.display=m==='month'?'block':'none';
+  renderCal();
+}
+function renderCal(){viewMode==='week'?renderWeek():renderMonth()}
+
+// ── WEEK VIEW ──────────────────────────────────────────────
+function renderWeek(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const base=new Date();base.setDate(base.getDate()+calOff*7);
+  const mon=getMon(base);
+  const sun=addD(mon,6);
+  document.getElementById('nav-label').textContent=`${fmtLabel(mon)} — ${fmtLabel(sun)} ${sun.getFullYear()}`;
+  const grid=document.getElementById('week-grid');
+  grid.innerHTML='';
+  for(let i=0;i<7;i++){
+    const d=addD(mon,i);const dk=fmt(d);const isT=d.getTime()===today.getTime();
+    const evs=window._ev[dk]?Object.entries(window._ev[dk]):[];
+    const el=document.createElement('div');
+    el.className='dcard'+(isT?' today':'');
+    const numEl=isT?`<div class="dnum-today">${d.getDate()}</div>`:`<div class="dnum">${d.getDate()}</div>`;
+    const evHtml=evs.map(([eid,ev])=>`<div class="ep ${ev.color}" title="${ev.text}${ev.time?' · '+ev.time:''}" ondblclick="delEv('${dk}','${eid}')">${ev.time?`<span style="opacity:.7">${ev.time}</span> `:''}${ev.text}</div>`).join('');
+    el.innerHTML=`<div class="dname">${DAYS[d.getDay()]}</div>${numEl}<div class="evs">${evHtml}</div><button class="add-ev" onclick="openAddEv('${dk}','${DAYS[d.getDay()]} ${d.getDate()}')">+</button>`;
+    grid.appendChild(el);
+  }
+}
+
+// ── MONTH VIEW ─────────────────────────────────────────────
+function renderMonth(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const base=new Date();base.setMonth(base.getMonth()+calOff);
+  const year=base.getFullYear(),month=base.getMonth();
+  document.getElementById('nav-label').textContent=`${MONTHS[month]} ${year}`;
+  // headers
+  const hdr=document.getElementById('month-header');
+  hdr.innerHTML=DAYS.map(d=>`<div class="mh-cell">${d}</div>`).join('');
+  // first cell = monday of week containing 1st
+  const firstDay=new Date(year,month,1);
+  const startMon=getMon(firstDay);
+  const grid=document.getElementById('month-grid');
+  grid.innerHTML='';
+  // 6 weeks
+  for(let i=0;i<42;i++){
+    const d=addD(startMon,i);
+    const dk=fmt(d);
+    const isT=d.getTime()===today.getTime();
+    const isOther=d.getMonth()!==month;
+    const evs=window._ev[dk]?Object.entries(window._ev[dk]):[];
+    const cell=document.createElement('div');
+    cell.className='mcell'+(isT?' today':'')+(isOther?' other-month':'');
+    const numEl=isT?`<div class="mcell-num today-m">${d.getDate()}</div>`:`<div class="mcell-num">${d.getDate()}</div>`;
+    const dotMap={};
+    evs.forEach(([,ev])=>{dotMap[ev.color]=(dotMap[ev.color]||0)+1});
+    const dots=Object.entries(dotMap).map(([c])=>`<div class="mcdot" style="background:${COLORS.find(x=>x.k===c)?.h||'#888'}"></div>`).join('');
+    const countTxt=evs.length>3?`<span class="mcell-count">+${evs.length-3}</span>`:'';
+    cell.innerHTML=`${numEl}<div class="mcell-dots">${dots}${countTxt}</div>`;
+    cell.onclick=()=>{
+      // Switch to week view and navigate to that week
+      calOff=Math.round((getMon(d)-getMon(new Date()))/(7*86400000));
+      setViewMode('week');
+    };
+    grid.appendChild(cell);
+  }
+}
+
+function delEv(dk,id){if(confirm('¿Borrar este evento?'))window._fb.delEv(dk,id)}
+
+// ── QUESTIONS ──────────────────────────────────────────────
+function renderQ(){
+  const list=document.getElementById('q-list');
+  const qs=Object.entries(window._qs).sort((a,b)=>b[1].createdAt-a[1].createdAt);
+  if(!qs.length){list.innerHTML=`<div class="empty"><div class="empty-icon">💬</div>No hay preguntas todavía.<br>Usá el + para hacer una.</div>`;return}
+  const MAP={yes:'✓ Sí',no:'✗ No',maybe:'~ Tal vez'};
+  list.innerHTML=qs.map(([id,q])=>`
+    <div class="qcard">
+      <div class="qmeta"><span class="author-badge ${q.author==='Fer'?'fer-badge':'ruth-badge'}">${q.author}</span><span class="ts">${ago(q.createdAt)}</span></div>
+      ${q.dayLabel?`<div class="day-tag">📅 ${q.dayLabel}</div>`:''}
+      <div class="qtext">${q.text}</div>
+      ${q.answer
+        ?`<div class="qanswer ${q.answer}">${MAP[q.answer]} — hace ${ago(q.answeredAt)}</div>`
+        :`<div class="qbtns"><button class="qbtn yes" onclick="ansQ('${id}','yes')">Sí</button><button class="qbtn no" onclick="ansQ('${id}','no')">No</button><button class="qbtn maybe" onclick="ansQ('${id}','maybe')">Tal vez</button></div>`
+      }
+    </div>`).join('');
+}
+function ansQ(id,ans){window._fb.ansQ(id,ans)}
+
+// ── NOTES ──────────────────────────────────────────────────
+function renderN(){
+  const list=document.getElementById('n-list');
+  const all=[];
+  Object.entries(window._ns).forEach(([dk,dayNs])=>Object.entries(dayNs).forEach(([,n])=>all.push(n)));
+  all.sort((a,b)=>b.createdAt-a.createdAt);
+  if(!all.length){list.innerHTML=`<div class="empty"><div class="empty-icon">📝</div>No hay notas todavía.<br>Usá el + para agregar una.</div>`;return}
+  list.innerHTML=all.map(n=>`
+    <div class="ncard">
+      <div class="nmeta"><span class="author-badge ${n.author==='Fer'?'fer-badge':'ruth-badge'}">${n.author}</span><span class="ts">${n.dayLabel}</span><span class="ts">${ago(n.createdAt)}</span></div>
+      <div class="ntext">${n.text}</div>
+    </div>`).join('');
+}
+
+// ── MODAL ──────────────────────────────────────────────────
+function openAdd(){
+  const mode=curTab==='q'?'q':curTab==='n'?'n':'ev';
+  buildModal(mode,null,null);
+}
+function openAddEv(dk,label){buildModal('ev',dk,label)}
+
+function buildModal(mode,dk,label){
+  modalMode=mode;selWho='Fer';selColor='ev-green';
+  const mon=getMon(new Date(new Date().setDate(new Date().getDate()+calOff*7)));
+  if(!dk){dk=fmt(mon);label=DAYS[mon.getDay()]+' '+mon.getDate()}
+  selDay=dk;
+  const titles={ev:'Agregar evento',q:'Nueva pregunta',n:'Agregar nota'};
+  document.getElementById('modal-title').textContent=titles[mode];
+  const opts=buildOpts(mon);
+  const whoRow=`<div class="fgroup"><label class="flabel">¿Quién?</label><div class="who-row"><button class="wbtn fer" id="wb-fer" onclick="pickWho('Fer')">Fer</button><button class="wbtn" id="wb-ruth" onclick="pickWho('Ruth')">Ruth</button></div></div>`;
+  const colRow=`<div class="fgroup"><label class="flabel">Color</label><div class="color-row" id="col-row">${COLORS.map(c=>`<div class="copt${c.k==='ev-green'?' on':''}" style="background:${c.h}" title="${c.l}" onclick="pickCol('${c.k}',this)"></div>`).join('')}</div></div>`;
+  let body='';
+  if(mode==='ev'){
+    body=`${whoRow}<div class="fgroup"><label class="flabel">Día</label><select class="fselect" id="f-day">${opts}</select></div><div class="fgroup"><label class="flabel">Evento</label><input class="finput" id="f-text" type="text" placeholder="Ej: Voley, Asado, Dentista..."/></div><div class="fgroup"><label class="flabel">Hora (opcional)</label><input class="finput" id="f-time" type="time"/></div>${colRow}<div class="fgroup notif-row"><input type="checkbox" id="f-notif"/><label for="f-notif">Recordarme este evento</label></div>`;
+  }else if(mode==='q'){
+    body=`${whoRow}<div class="fgroup"><label class="flabel">Día (opcional)</label><select class="fselect" id="f-qday"><option value="">Sin día específico</option>${opts}</select></div><div class="fgroup"><label class="flabel">Pregunta</label><input class="finput" id="f-qtext" type="text" placeholder="Ej: ¿Venís al asado del sábado?"/></div>`;
+  }else{
+    body=`${whoRow}<div class="fgroup"><label class="flabel">Día</label><select class="fselect" id="f-nday">${opts}</select></div><div class="fgroup"><label class="flabel">Nota</label><textarea class="ftextarea" id="f-ntext" placeholder="Escribí lo que quieras..."></textarea></div>`;
+  }
+  document.getElementById('modal-body').innerHTML=body;
+  // pre-select day
+  const ds=document.getElementById('f-day')||document.getElementById('f-qday')||document.getElementById('f-nday');
+  if(ds)for(let o of ds.options)if(o.value===dk){o.selected=true;break}
+  document.getElementById('modal').classList.add('open');
+  setTimeout(()=>{const inp=document.getElementById('f-text')||document.getElementById('f-qtext')||document.getElementById('f-ntext');if(inp)inp.focus()},80);
+}
+
+function buildOpts(mon){
+  let h='';for(let i=0;i<7;i++){const d=addD(mon,i);h+=`<option value="${fmt(d)}">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}</option>`}return h;
+}
+function pickWho(w){
+  selWho=w;
+  document.getElementById('wb-fer').className='wbtn'+(w==='Fer'?' fer':'');
+  document.getElementById('wb-ruth').className='wbtn'+(w==='Ruth'?' ruth':'');
+}
+function pickCol(k,el){selColor=k;document.querySelectorAll('.copt').forEach(o=>o.classList.remove('on'));el.classList.add('on')}
+
+function doSave(){
+  const ts=Date.now();
+  if(modalMode==='ev'){
+    const text=(document.getElementById('f-text').value||'').trim();
+    const dk=document.getElementById('f-day').value;
+    const time=document.getElementById('f-time').value;
+    const notif=document.getElementById('f-notif').checked;
+    if(!text)return;
+    const ev={text,color:selColor,author:selWho,createdAt:ts};
+    if(time)ev.time=time;
+    window._fb.addEv(dk,ev);
+    if(notif&&time)scheduleNotif(text,dk,time);
+  }else if(modalMode==='q'){
+    const text=(document.getElementById('f-qtext').value||'').trim();
+    if(!text)return;
+    const ds=document.getElementById('f-qday');
+    const dayLabel=ds.value?ds.options[ds.selectedIndex].text:'';
+    window._fb.addQ({text,author:selWho,dayLabel,createdAt:ts});
+    gotoTab('q',document.querySelectorAll('.tab')[1]);
+  }else{
+    const text=(document.getElementById('f-ntext').value||'').trim();
+    const ds=document.getElementById('f-nday');
+    const dk=ds.value;
+    const dayLabel=ds.options[ds.selectedIndex].text;
+    if(!text)return;
+    window._fb.addN(dk,{text,author:selWho,dayLabel,createdAt:ts});
+    gotoTab('n',document.querySelectorAll('.tab')[2]);
+  }
+  closeModal();
+}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  if(e.key==='Enter'&&document.getElementById('modal').classList.contains('open')){
+    const a=document.activeElement;if(a&&a.tagName!=='TEXTAREA')doSave();
+  }
+});
+
+// ── NOTIFICACIONES ─────────────────────────────────────────
+function requestNotifPermission(){
+  if(!('Notification' in window)){alert('Tu navegador no soporta notificaciones.');return}
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){
+      document.getElementById('notif-btn').textContent='🔔✓';
+      new Notification('Fer & Ruth',{body:'¡Recordatorios activados! 🎉'});
+    }else{
+      alert('Para activar recordatorios, habilitá las notificaciones en la configuración del navegador.');
+    }
+  });
+}
+
+function scheduleNotif(text,dk,time){
+  if(Notification.permission!=='granted')return;
+  const parts=dk.split('-');
+  const [y,mo,d]=parts.map(Number);
+  const [h,m]=time.split(':').map(Number);
+  const evDate=new Date(y,mo,d,h,m);
+  const notifTime=evDate.getTime()-30*60*1000; // 30min antes
+  const delay=notifTime-Date.now();
+  if(delay>0){
+    setTimeout(()=>{new Notification('⏰ Fer & Ruth',{body:`En 30 min: ${text}`})},delay);
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────
+renderCal();renderQ();renderN();
+</script>
+</body>
+</html>
