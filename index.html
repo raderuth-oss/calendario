@@ -540,8 +540,10 @@ function openUbicModal(){
     const d=addD(mon,i);const dk=fmt(d);
     const ferBtns=UBIC_FER.map(o=>`<button class="ub ${_ddEdit[dk].fer.loc===o.k?o.css:''}" onclick="pickLoc('${dk}','fer','${o.k}','${o.css}')">${o.l}</button>`).join('');
     const ruthBtns=UBIC_RUTH.map(o=>`<button class="ub ${_ddEdit[dk].ruth.loc===o.k?o.css:''}" onclick="pickLoc('${dk}','ruth','${o.k}','${o.css}')">${o.l}</button>`).join('');
-    const intBtnsF=[0,1,2,3].map(n=>`<button class="ub ${_ddEdit[dk].fer.intensity===n?'s-fer':''}" onclick="pickInt('${dk}','fer',${n})">${n===0?'○':n===1?'●○○':n===2?'●●○':'●●●'}</button>`).join('');
-    const intBtnsR=[0,1,2,3].map(n=>`<button class="ub ${_ddEdit[dk].ruth.intensity===n?'s-ruth':''}" onclick="pickInt('${dk}','ruth',${n})">${n===0?'○':n===1?'●○○':n===2?'●●○':'●●●'}</button>`).join('');
+    const ferInt=_ddEdit[dk].fer.intensity??-1;
+    const ruthInt=_ddEdit[dk].ruth.intensity??-1;
+    const intBtnsF=[0,1,2,3].map(n=>`<button class="ub ${ferInt===n?'s-fer':''}" onclick="pickInt('${dk}','fer',${n})">${n===0?'○':n===1?'●○○':n===2?'●●○':'●●●'}</button>`).join('');
+    const intBtnsR=[0,1,2,3].map(n=>`<button class="ub ${ruthInt===n?'s-ruth':''}" onclick="pickInt('${dk}','ruth',${n})">${n===0?'○':n===1?'●○○':n===2?'●●○':'●●●'}</button>`).join('');
     const moodBtnsF=MOODS.map(m=>`<button class="ub ${_ddEdit[dk].fer.mood===m.k?'s-fer':''}" style="font-size:16px;padding:3px 6px" onclick="pickMood('${dk}','fer','${m.k}')">${m.e}</button>`).join('');
     const moodBtnsR=MOODS.map(m=>`<button class="ub ${_ddEdit[dk].ruth.mood===m.k?'s-ruth':''}" style="font-size:16px;padding:3px 6px" onclick="pickMood('${dk}','ruth','${m.k}')">${m.e}</button>`).join('');
     const cycleBtn=`<button class="ub ${_ddEdit[dk].ruth.cycle?'s-ruth':''}" onclick="toggleCycle('${dk}')">🌸 Ciclo</button>`;
@@ -588,7 +590,7 @@ function toggleCycle(dk){
   const lastBtn=container.querySelectorAll('.ub')[MOODS.length];
   if(lastBtn)lastBtn.className='ub'+(_ddEdit[dk].ruth.cycle?' s-ruth':'');
 }
-function saveUbic(){window._fb.setDayData(_ddEdit);closeModal('modal-ubic')}
+function saveUbic(){const merged=Object.assign({},window._dd,_ddEdit);window._fb.setDayData(merged);closeModal('modal-ubic')}
 
 // ── EVENTO CLICK ──
 function onEvClick(dk,eid){
